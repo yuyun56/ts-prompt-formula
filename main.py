@@ -29,7 +29,7 @@ MAX_CHARS = 1000
 
 
 def validate(text: str) -> None:
-    """Enforce the competition gate: 1-1000 chars, not blank."""
+    """Enforce the competition gate: 1-1000 chars, not blank, no controls."""
     if not isinstance(text, str):
         raise ValueError("entry must be text")
     if not (MIN_CHARS <= len(text) <= MAX_CHARS):
@@ -38,6 +38,11 @@ def validate(text: str) -> None:
         )
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
+    # Control characters (tab, NUL, ESC, ...) have no place in a prompt a
+    # developer pastes into a chat box; newlines are the only exception.
+    for ch in text:
+        if ord(ch) < 32 and ch != "\n":
+            raise ValueError(f"entry contains control character U+{ord(ch):04X}")
 
 
 def output_path() -> str:
